@@ -50,7 +50,7 @@ export function TabAdmin({
       }}
     >
       <TabsList aria-label="Bagian dashboard">
-        {TAB.map((t) => (
+        {TAB.filter((t) => t.id !== "tugas" || panelTugas).map((t) => (
           <TabsTrigger key={t.id} value={t.id} id={`tab-${t.id}`}>
             {t.label}
             {t.id === "laporan" && jumlahBaru ? ` (${jumlahBaru})` : ""}

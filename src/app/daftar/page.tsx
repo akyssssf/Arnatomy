@@ -8,6 +8,7 @@ import { PanduanDaftar } from "@/components/daftar/PanduanDaftar";
 import { PilihanPeran } from "@/components/daftar/PilihanPeran";
 import { KepalaTamu } from "@/components/layout/KepalaTamu";
 import { MunculSegera } from "@/components/motion/MunculSegera";
+import { backendAktif } from "@/lib/backend";
 import { envPublic } from "@/lib/env";
 import { kartu } from "@/lib/variants";
 
@@ -26,7 +27,7 @@ export default function HalamanDaftar() {
             <PanduanDaftar />
           </MunculSegera>
           <MunculSegera jeda={120} kelas={kartu({ padding: "lg" })}>
-            {envPublic.NEXT_PUBLIC_GOOGLE_CLIENT_ID ? (
+            {backendAktif() && envPublic.NEXT_PUBLIC_GOOGLE_CLIENT_ID ? (
               <DaftarGoogle clientId={envPublic.NEXT_PUBLIC_GOOGLE_CLIENT_ID} />
             ) : (
               <FormDaftar pilihanPeran={<PilihanPeran />} />

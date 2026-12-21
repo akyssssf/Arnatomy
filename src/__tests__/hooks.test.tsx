@@ -46,8 +46,8 @@ describe("hooks TanStack Query", () => {
     for (const fn of Object.values(api)) fn.mockReset();
   });
 
-  it("useAiConversations: query terisi, mutasi kirim menginvalidasi cache (refetch)", async () => {
-    api.ambilPercakapan.mockResolvedValueOnce([]).mockResolvedValueOnce([percakapan]);
+  it("useAiConversations: query terisi, jawaban baru langsung masuk cache tanpa refetch", async () => {
+    api.ambilPercakapan.mockResolvedValueOnce([]);
     api.kirimPertanyaan.mockResolvedValue(percakapan);
     const { Wrapper } = pembungkus();
     const { result } = renderHook(() => useAiConversations(), { wrapper: Wrapper });
@@ -55,7 +55,7 @@ describe("hooks TanStack Query", () => {
     expect(result.current.daftar.data).toEqual([]);
     await result.current.kirim.mutateAsync({ pertanyaan: "a", id_bagian: null, simulasiGagal: false });
     await waitFor(() => expect(result.current.daftar.data).toEqual([percakapan]));
-    expect(api.ambilPercakapan).toHaveBeenCalledTimes(2);
+    expect(api.ambilPercakapan).toHaveBeenCalledTimes(1);
   });
 
   it("useLaporanKesalahan: daftar hanya aktif untuk admin; tindak lanjut memicu refetch", async () => {

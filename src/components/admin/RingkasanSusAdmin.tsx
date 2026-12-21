@@ -25,7 +25,7 @@ export function RingkasanSusAdmin({ daftar, akun }: { daftar: UmpanBalik[]; akun
   const rataButir = PERNYATAAN_SUS.map(
     (_, i) => Math.round((daftar.reduce((a, u) => a + (u.jawaban[i] ?? 0), 0) / n) * 10) / 10,
   );
-  const nama = (idUser: number) => akun.find((a) => a.id_user === idUser)?.nama ?? `Pengguna #${idUser}`;
+  const nama = (idUser: number) => akun.find((a) => a.id_user === idUser)?.nama ?? "Pengunjung";
 
   return (
     <>

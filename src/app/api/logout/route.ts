@@ -7,11 +7,14 @@ import { ambilSesi } from "@/lib/auth";
 import { backendAktif } from "@/lib/backend";
 import { bersihkanDataUser } from "@/lib/db";
 import { hapusCookieSesi, keluarBackend } from "@/lib/rute-backend";
+import { bersihkanPercobaan } from "@/lib/tugas-tiruan";
 
 async function bersihkan(): Promise<void> {
   if (backendAktif()) return keluarBackend();
   const sesi = await ambilSesi();
-  if (sesi) bersihkanDataUser(sesi.id_user);
+  if (!sesi) return;
+  bersihkanDataUser(sesi.id_user);
+  bersihkanPercobaan(sesi.id_user);
 }
 
 export async function POST() {
@@ -23,7 +26,10 @@ export async function POST() {
 export async function GET(request: Request) {
   await bersihkan();
   const alasan = new URL(request.url).searchParams.get("alasan") === "nonaktif" ? "nonaktif" : "keluar";
-  const tujuan = new URL("/login", request.url);
+  // request.url di server standalone memuat HOSTNAME internal (0.0.0.0:3000); pakai alamat yang dilihat browser.
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const proto = request.headers.get("x-forwarded-proto") ?? new URL(request.url).protocol.replace(":", "");
+  const tujuan = new URL("/login", host ? `${proto}://${host}` : request.url);
   tujuan.searchParams.set("auth_error", alasan);
   const respons = NextResponse.redirect(tujuan, 303);
   return hapusCookieSesi(respons);

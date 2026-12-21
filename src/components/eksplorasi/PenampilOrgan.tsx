@@ -365,8 +365,11 @@ export function PenampilOrgan({
     } catch {
       tersimpan = null;
     }
-    if (tersimpan === "ar") void masukAR();
-    else if (tersimpan !== "3d") setTanyaMode(true);
+    /* Ditunda satu frame agar state tidak diubah serentak di dalam efek */
+    requestAnimationFrame(() => {
+      if (tersimpan === "ar") void masukAR();
+      else if (tersimpan !== "3d") setTanyaMode(true);
+    });
   }, [mode3d]);
 
   /* ---------- FR-04: alat kamera ---------- */

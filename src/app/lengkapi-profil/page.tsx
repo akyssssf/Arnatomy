@@ -20,6 +20,8 @@ export default async function HalamanLengkapiProfil() {
         <p className="mikro">Akun Google</p>
         <h1 className="titik-biru mb-6 mt-3 text-3xl font-semibold">Lengkapi profil</h1>
         <FormLengkapiProfil nama={sesi.nama} />
+        {/* Bukan <Link>: prefetch akan memanggil logout, dan rute ini butuh navigasi penuh */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/api/logout" className="mt-6 block text-xs text-neutral-500 underline underline-offset-2">
           Keluar dari akun ini
         </a>

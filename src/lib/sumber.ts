@@ -9,6 +9,7 @@ import { ambilSesi } from "./auth";
 import { ambil, backendAktif } from "./backend";
 import type { RekapRiwayat } from "./db";
 import * as tiruan from "./db";
+import { urutkanPercakapan } from "./percakapan";
 import type {
   AiConversation,
   Akun,
@@ -53,9 +54,10 @@ export async function ringkasanRiwayat(idUser: UserId): Promise<RekapRiwayat[]> 
   }));
 }
 
+/** Urutan lama -> baru: pesan terbaru tampil paling bawah di chat. */
 export async function percakapanUser(idUser: UserId): Promise<AiConversation[]> {
   if (!backendAktif()) return tiruan.percakapanUser(idUser);
-  return ambil<AiConversation[]>("/v1/asisten/riwayat");
+  return urutkanPercakapan(await ambil<AiConversation[]>("/v1/asisten/riwayat"));
 }
 
 export async function semuaLaporan(): Promise<LaporanKesalahan[]> {
@@ -115,20 +117,30 @@ export async function asetOrgan(idOrgan: OrganId): Promise<AsetModel | null> {
   return ubahModel(idOrgan, o.model);
 }
 
-/* ---------------- Tugas belajar (hanya tersedia dengan backend) ---------------- */
+/* ---------------- Tugas belajar ---------------- */
 import type { IsiTugas, ProgresTugas, TugasRingkas } from "./tugas";
+import * as tugasTiruan from "./tugas-tiruan";
 
-/** null = mode tiruan (tanpa backend): halaman menampilkan keterangan, bukan galat. */
+/** null = tanpa sesi. */
 export async function daftarTugas(): Promise<TugasRingkas[] | null> {
-  if (!backendAktif()) return null;
+  if (!backendAktif()) {
+    const sesi = await ambilSesi();
+    return sesi && tugasTiruan.daftarTugas(sesi.id_user);
+  }
   return ambil<TugasRingkas[]>("/v1/tugas");
 }
 export async function progresTugas(): Promise<ProgresTugas | null> {
-  if (!backendAktif()) return null;
+  if (!backendAktif()) {
+    const sesi = await ambilSesi();
+    return sesi && tugasTiruan.progresTugas(sesi.id_user);
+  }
   return ambil<ProgresTugas>("/v1/tugas/progres");
 }
 export async function isiTugas(id: number): Promise<IsiTugas | null> {
-  if (!backendAktif()) return null;
+  if (!backendAktif()) {
+    const sesi = await ambilSesi();
+    return sesi && tugasTiruan.isiTugas(sesi.id_user, id);
+  }
   const { panggil } = await import("./backend");
   const h = await panggil<IsiTugas>(`/v1/tugas/${id}`);
   if (h.status === 404 || h.status === 400) return null;

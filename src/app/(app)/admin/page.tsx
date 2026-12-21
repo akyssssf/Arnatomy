@@ -14,6 +14,7 @@ import { TabAdmin } from "@/components/admin/TabAdmin";
 import { JudulHalaman } from "@/components/ui/JudulHalaman";
 import { KUNCI } from "@/hooks/kunci-query";
 import { ambilSesi } from "@/lib/auth";
+import { backendAktif } from "@/lib/backend";
 import { jeda } from "@/lib/db";
 import { semuaAkun, semuaAset, semuaKonten, semuaLaporan, semuaUmpanBalik } from "@/lib/sumber";
 
@@ -47,7 +48,7 @@ export default async function HalamanAdmin() {
         <TabAdmin
           idAdmin={sesi.id_user}
           panelAset={<DaftarAset daftar={await semuaAset()} />}
-          panelTugas={<PanelTugasAdmin />}
+          panelTugas={backendAktif() ? <PanelTugasAdmin /> : null}
           panelUmpanBalik={<RingkasanSusAdmin daftar={await semuaUmpanBalik()} akun={akun} />}
         />
       </HydrationBoundary>

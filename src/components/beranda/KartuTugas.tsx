@@ -4,7 +4,7 @@ import { badge, kartu, tombol } from "@/lib/variants";
 
 const NAMA_JENIS = { kuis: "Kuis", simulasi: "Simulasi", rakit: "Rakit organ" } as const;
 
-/* Server Component: progres tugas belajar dan tugas berikutnya. Tidak tampil tanpa backend. */
+/* Server Component: progres tugas belajar dan tugas berikutnya. */
 export async function KartuTugas() {
   const [daftar, progres] = await Promise.all([daftarTugas().catch(() => null), progresTugas().catch(() => null)]);
   if (!daftar || !progres || daftar.length === 0) return null;

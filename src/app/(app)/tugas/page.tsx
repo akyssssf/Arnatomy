@@ -22,8 +22,8 @@ export default async function HalamanTugas() {
       <section aria-labelledby="judul-tugas" className="halaman-masuk">
         <JudulHalaman judul="Tugas Belajar" id="judul-tugas" kicker="Latihan" />
         <KondisiKosong
-          judul="Tugas belajar membutuhkan backend"
-          deskripsi="Atur BACKEND_URL agar kuis dan simulasi dapat dimuat dari server."
+          judul="Tugas belajar belum tersedia"
+          deskripsi="Muat ulang halaman atau masuk kembali untuk membuka kuis dan simulasi."
         />
       </section>
     );

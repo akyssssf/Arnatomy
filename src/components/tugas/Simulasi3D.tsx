@@ -25,9 +25,12 @@ export function Simulasi3D({
   const cepatTerbaru = useRef(cepat);
   const [siap, setSiap] = useState(false);
   const gagalTerbaru = useRef(onGagal);
-  gagalTerbaru.current = onGagal;
-  kodeTerbaru.current = kode;
-  cepatTerbaru.current = cepat;
+  /* Nilai terbaru untuk callback async; efek ini harus berada sebelum efek pemuat model */
+  useEffect(() => {
+    gagalTerbaru.current = onGagal;
+    kodeTerbaru.current = kode;
+    cepatTerbaru.current = cepat;
+  });
 
   useEffect(() => {
     const el = wadah.current;

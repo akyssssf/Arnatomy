@@ -28,13 +28,10 @@ export function PilihSekolah({
   const [pesan, setPesan] = useState<string | null>(null);
 
   useEffect(() => {
-    if (bebas || !terbuka || teks.trim().length < 3 || nilai?.label === teks) {
-      setHasil([]);
-      return;
-    }
+    if (bebas || !terbuka || teks.trim().length < 3 || nilai?.label === teks) return;
     let batal = false;
-    setMemuat(true);
     const t = setTimeout(() => {
+      setMemuat(true);
       cariSekolah(teks.trim())
         .then((h) => {
           if (batal) return;
@@ -47,6 +44,7 @@ export function PilihSekolah({
     return () => {
       batal = true;
       clearTimeout(t);
+      setMemuat(false);
     };
   }, [teks, terbuka, bebas, nilai]);
 
@@ -65,6 +63,7 @@ export function PilihSekolah({
         onBlur={() => setTimeout(() => setTerbuka(false), 150)}
         onChange={(e) => {
           setTeks(e.target.value);
+          setHasil([]);
           setPesan(null);
           onUbah(bebas ? { npsn: null, label: e.target.value } : null);
         }}

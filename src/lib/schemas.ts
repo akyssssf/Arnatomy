@@ -187,6 +187,10 @@ export type LoginForm = z.infer<typeof LoginFormSchema>;
 
 /* FR-02: registrasi akun siswa/guru. Aturan sandi: minimal 8 karakter dengan
    huruf dan angka. Konfirmasi dicek lewat refine agar galat menempel ke field-nya. */
+/** Peran yang bisa dicoba sekali klik lewat pop-up Google (mode tanpa backend). */
+export const MasukDemoSchema = z.object({ role: z.enum(["siswa", "admin"]) });
+export type PeranDemo = z.infer<typeof MasukDemoSchema>["role"];
+
 export const PeranDaftarSchema = z.enum(["siswa", "guru"]);
 const SandiSchema = z
   .string()

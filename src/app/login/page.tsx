@@ -7,6 +7,7 @@ import { KepalaTamu } from "@/components/layout/KepalaTamu";
 import { FormLogin } from "@/components/login/FormLogin";
 import { HeroLogin } from "@/components/login/HeroLogin";
 import { MunculSegera } from "@/components/motion/MunculSegera";
+import { backendAktif } from "@/lib/backend";
 import { body_parts, organs, part_content_awal } from "@/lib/data";
 import { envPublic } from "@/lib/env";
 import { kartu } from "@/lib/variants";
@@ -27,6 +28,9 @@ export default async function HalamanLogin(props: PageProps<"/login">) {
   const tujuan = typeof query.next === "string" ? query.next : null;
   const organ = organs[0];
   if (!organ) throw new Error("data organ awal tidak lengkap.");
+
+  /* Login Google butuh backend untuk memverifikasi token; tanpa itu tombolnya membuka pop-up */
+  const googleClientId = backendAktif() ? (envPublic.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? null) : null;
 
   return (
     <main id="konten-utama" tabIndex={-1} className="halaman-masuk mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
@@ -49,13 +53,11 @@ export default async function HalamanLogin(props: PageProps<"/login">) {
             <p className="mikro">Masuk</p>
             <h2 className="titik-biru mt-3 text-4xl font-semibold leading-tight">Selamat datang</h2>
             <p className="mb-8 mt-3 max-w-sm text-sm leading-relaxed text-neutral-500">
-              Masuk dengan akun Google untuk melanjutkan belajar, atau daftar otomatis saat pertama kali masuk.
+              {googleClientId
+                ? "Masuk dengan akun Google untuk melanjutkan belajar, atau daftar otomatis saat pertama kali masuk."
+                : "Masuk untuk menjelajahi organ 3D, mengerjakan tugas, dan bertanya ke asisten AI."}
             </p>
-            <FormLogin
-              pesanAwal={pesanAwal}
-              tujuanAwal={tujuan}
-              googleClientId={envPublic.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? null}
-            />
+            <FormLogin pesanAwal={pesanAwal} tujuanAwal={tujuan} googleClientId={googleClientId} />
             <p className="mt-8 border-t border-black/5 pt-5 text-xs text-neutral-500">
               Belum punya akun?{" "}
               <Link href="/daftar" className="font-semibold text-neutral-900 underline underline-offset-2">

@@ -5,7 +5,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { backendAktif, panggil } from "./backend";
-import { akunById } from "./db";
+import { akunById, akunDihapus } from "./db";
 import type { SesiUser } from "./schemas";
 import { dekodeSesi, NAMA_COOKIE } from "./sesi-codec";
 
@@ -29,6 +29,8 @@ export async function periksaSesi(): Promise<StatusSesi> {
     return { status: h.status === 503 ? "ok" : "nonaktif" } as StatusSesi;
   }
   const akun = await akunById(sesi.id_user);
-  if (!akun?.aktif) return { status: "nonaktif" };
+  /* Tanpa basis data bersama, akun baru dan sesi demo hanya dikenal instance
+     yang membuatnya; cookie bertanda tangan sah tetap diterima di instance lain */
+  if (akun ? !akun.aktif : akunDihapus(sesi.id_user)) return { status: "nonaktif" };
   return { status: "ok", sesi };
 }

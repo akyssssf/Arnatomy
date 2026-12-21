@@ -20,7 +20,7 @@ export default async function HalamanSatuTugas(props: PageProps<"/tugas/[id]">) 
       <section className="halaman-masuk">
         <KondisiKosong
           judul="Tugas tidak ditemukan"
-          deskripsi="Tugas belum tersedia atau backend belum dihubungkan."
+          deskripsi="Tugas ini tidak ada atau sudah dihapus."
           aksi={
             <Link href="/tugas" className="text-sm font-semibold underline">
               Kembali ke daftar tugas

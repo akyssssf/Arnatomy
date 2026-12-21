@@ -36,10 +36,12 @@ import {
   type LearningHistory,
   type OrganId,
   type PartContent,
+  type PeranDemo,
   PercakapanIdSchema,
   type RiwayatId,
   RiwayatIdSchema,
   type SesiUser,
+  SesiUserSchema,
   type UmpanBalik,
   UmpanBalikIdSchema,
   type UserId,
@@ -449,6 +451,19 @@ export async function semuaAkun(): Promise<Akun[]> {
 export async function akunById(idUser: UserId): Promise<Akun | null> {
   const a = (await daftarAkun()).find((x) => x.id_user === idUser);
   return a ? keAkun(a) : null;
+}
+
+/** Benar bila akun pernah dihapus admin di proses ini. Akun yang sekadar tidak
+    dikenal bisa saja terdaftar di instance serverless lain. */
+export function akunDihapus(idUser: UserId): boolean {
+  return tombstone.hapus_akun.has(idUser);
+}
+/** Sesi demo: profil akun seed, tetapi id baru untuk setiap pengunjung. */
+export function sesiDemo(role: PeranDemo): SesiUser {
+  const seed = users.find((u) => u.role === role);
+  if (!seed) throw new Error(`akun demo ${role} tidak ada di data awal.`);
+  const { password: _password, ...profil } = seed;
+  return SesiUserSchema.parse({ ...profil, id_user: idBaru(UserIdSchema) });
 }
 
 export type HasilLogin = { status: "ok"; user: SesiUser } | { status: "salah" } | { status: "nonaktif" };

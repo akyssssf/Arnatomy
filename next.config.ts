@@ -9,7 +9,8 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   /* Akar proyek eksplisit agar Turbopack tidak menebak dari lockfile di luar folder */
   turbopack: { root: import.meta.dirname },
-  /* Header keamanan sisi klien (CSP per permintaan diatur di src/proxy.ts) */
+  /* Kamera dan WebXR diizinkan untuk situs ini sendiri: dipakai mode AR (FR-03).
+     Header keamanan sisi klien (CSP per permintaan diatur di src/proxy.ts) */
   async headers() {
     return [
       {
@@ -18,7 +19,10 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(self), xr-spatial-tracking=(self), microphone=(), geolocation=()",
+          },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
         ],
       },

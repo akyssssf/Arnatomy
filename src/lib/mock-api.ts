@@ -30,6 +30,7 @@ import {
   type OrganId,
   type PartContent,
   PartContentSchema,
+  type PeranDemo,
   type PertanyaanForm,
   RespDaftarSchema,
   RespGalatSchema,
@@ -98,6 +99,11 @@ const kirim = (metode: "POST" | "PATCH" | "DELETE", muatan: unknown): RequestIni
 /* ---------------- Autentikasi (FR-01) ---------------- */
 export async function masuk(input: LoginForm): Promise<SesiUser> {
   const { user } = await ambilJson(RespLoginSchema, "/api/login", kirim("POST", input));
+  return user;
+}
+/** Masuk sekali klik memakai akun demo (pop-up Google pada mode tanpa backend). */
+export async function masukDemo(role: PeranDemo): Promise<SesiUser> {
+  const { user } = await ambilJson(RespLoginSchema, "/api/masuk-demo", kirim("POST", { role }));
   return user;
 }
 /** Login Google: ID token dari Google Identity Services dikirim ke BFF, yang meneruskannya ke backend. */

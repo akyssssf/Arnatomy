@@ -10,8 +10,9 @@ import { useState } from "react";
 import { Ikon } from "@/components/ui/Ikon";
 import { Spinner } from "@/components/ui/Spinner";
 import { GalatApi, masuk } from "@/lib/mock-api";
-import { LoginFormSchema } from "@/lib/schemas";
+import { LoginFormSchema, type SesiUser } from "@/lib/schemas";
 import { alert, input, tombol } from "@/lib/variants";
+import { PopupGoogle } from "./PopupGoogle";
 import { TombolGoogle } from "./TombolGoogle";
 
 const AKUN_DEMO = [
@@ -50,6 +51,15 @@ export function FormLogin({
     document.getElementById("input-password")?.focus();
   }
 
+  /* Kembali ke rute yang tadi diminta (?next=) bila peran mengizinkan */
+  function lanjut(user: SesiUser) {
+    const bawaan: Route = user.role === "admin" ? "/admin" : "/beranda";
+    const bolehKeTujuan = tujuanAwal?.startsWith("/") && !(tujuanAwal.startsWith("/admin") && user.role !== "admin");
+    router.push(bolehKeTujuan && tujuanAwal ? (tujuanAwal as Route) : bawaan);
+    /* refresh() supaya layout server membaca cookie sesi yang baru */
+    router.refresh();
+  }
+
   async function saatSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setGalatUmum(null);
@@ -71,13 +81,7 @@ export function FormLogin({
 
     setSedangMasuk(true);
     try {
-      const user = await masuk(hasil.data);
-      const bawaan: Route = user.role === "admin" ? "/admin" : "/beranda";
-      /* Kembali ke rute yang tadi diminta (?next=) bila peran mengizinkan */
-      const bolehKeTujuan = tujuanAwal?.startsWith("/") && !(tujuanAwal.startsWith("/admin") && user.role !== "admin");
-      /* refresh() supaya layout server membaca cookie sesi yang baru */
-      router.push(bolehKeTujuan && tujuanAwal ? (tujuanAwal as Route) : bawaan);
-      router.refresh();
+      lanjut(await masuk(hasil.data));
     } catch (kesalahan) {
       setGalatUmum(kesalahan instanceof GalatApi ? kesalahan.message : "Tidak dapat menghubungi server.");
       setPassword("");
@@ -88,6 +92,7 @@ export function FormLogin({
 
   return (
     <div className="space-y-4">
+      {!googleClientId && <PopupGoogle onMasuk={lanjut} />}
       {!googleClientId && (
         <ul className="nav-miring flex items-center" aria-label="Isi cepat akun uji coba">
           {AKUN_DEMO.map((a) => (
@@ -182,7 +187,7 @@ export function FormLogin({
             </p>
           </div>
           <div className="flex items-center justify-between gap-3 pt-1">
-            <p className="text-[11px] text-neutral-400">Prototipe: kata sandi tidak dienkripsi.</p>
+            <p className="text-[11px] text-neutral-400">Kata sandi disimpan sebagai hash.</p>
             <button type="submit" disabled={sedangMasuk} className={tombol({ ukuran: "md" })}>
               {sedangMasuk ? (
                 <>
